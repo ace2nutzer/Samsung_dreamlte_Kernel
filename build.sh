@@ -27,7 +27,11 @@ MODEL=g950x
 #MODEL=n950x_kor
 
 SOURCE_PATH=$HOME/Samsung_dreamlte_Kernel
-N=$(nproc)
+
+# Returns 1 for HDD (rotational), 0 for SSD/NVMe (non-rotational)
+HDD=$(cat /sys/block/$(lsblk -no pkname $(df --output=source . | tail -1))/queue/rotational 2>/dev/null || echo 0)
+N=$(($(nproc) + HDD))
+
 OUTPUT=$HOME/a2n_kernel_$MODEL_9.x
 AIK=$HOME/AIK-Linux
 DTB=arch/arm64/boot/dts/exynos/*dtb*
